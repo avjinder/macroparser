@@ -22,20 +22,40 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: DropTarget(
         onDragDone: (details) {
-          final files = details.files;
-          if (files.isNotEmpty) {
-            final filepath = files.first.path;
-            final file = File(filepath);
-            final parser = ExcelParser();
-            setState(() {
-              foodLog = parser.parseFile(file);
-            });
+          // final files = details.files;
+          final validFiles = details.files.where(
+            (file) => file.path.toLowerCase().endsWith('.xlsx'),
+          );
+          if (validFiles.isNotEmpty) {
+            final filepath = validFiles.first.path;
+            getFoodLog(File(filepath));
+          } else {
+            showIncorrectFiletypeMessage();
           }
         },
-        child: foodLog == null ? EmptyDataView() : FoodLogView(foodLog!),
+        child: foodLog == null
+            ? EmptyDataView(onFileSelected: onFileSelected)
+            : FoodLogView(foodLog!),
       ),
-      // body: foodLog == null ? EmptyDataView() : FoodLogView(foodLog!),
     );
   }
-}
 
+  void showIncorrectFiletypeMessage() {
+    final snackbar = SnackBar(
+      content: Text("Invalid file dropped. Please drop an .xlsx file."),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(snackbar);
+  }
+
+  void onFileSelected(File? file) {
+    if (file != null) {
+      getFoodLog(file);
+    }
+  }
+
+  void getFoodLog(File file) {
+    setState(() {
+      foodLog = parseFile(file);
+    });
+  }
+}

@@ -15,6 +15,7 @@ void main(List<String> args) {
     exit(1);
   }
 
-  final parser = ExcelParser();
-  parser.parseFile(file);
+  parseFile(file);
+  // final parser = ExcelParser();
+  // parser.parseFile(file);
 }

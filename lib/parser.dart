@@ -7,80 +7,88 @@ import 'package:macroparser/model/food_log.dart';
 
 final _dateFormat = DateFormat('yyyy-MM-dd h:mm a');
 
-//TODO: Since class doesn't have state, can make it static
-class ExcelParser {
-  FoodLog? parseFile(File file) {
-    final bytes = file.readAsBytesSync();
-    final excel = Excel.decodeBytes(bytes);
+FoodLog? parseFile(File file) {
+  final bytes = file.readAsBytesSync();
+  final excel = Excel.decodeBytes(bytes);
 
-    Sheet? foodLogSheet = excel.tables['Food Log'];
-    if (foodLogSheet == null) {
-      // TODO: Replace with logger
-      print("No 'Food Log' sheet found");
-      return null;
-    }
-
-    var headers = _parseHeaders(foodLogSheet.row(0));
-
-    var foodLog = FoodLog.empty();
-    for (var i = 1; i < foodLogSheet.maxRows; i++) {
-      final row = SheetRow(foodLogSheet.row(i), headers);
-      var item = _getFoodLogItem(row);
-      if (item != null) {
-        foodLog.add(item);
-      }
-    }
-
-    return foodLog;
+  Sheet? foodLogSheet = excel.tables['Food Log'];
+  if (foodLogSheet == null) {
+    // TODO: Replace with logger
+    print("No 'Food Log' sheet found");
+    return null;
   }
 
-  /// Parses the first row of the excel sheet and maps
-  /// header names to their column index.
-  Map<String, int> _parseHeaders(List<Data?> headers) {
-    final headersMap = <String, int>{};
-    for (var i = 0; i < headers.length; i++) {
-      final header = headers[i];
-      if (header != null && header.value != null) {
-        final name = header.value!.toString();
-        if (name.isNotEmpty) {
-          headersMap[name] = i;
-        }
-      }
+  var headers = _parseHeaders(foodLogSheet.row(0));
+
+  var foodLog = FoodLog.empty();
+  var seenItems = <String>{};
+
+  for (var i = 1; i < foodLogSheet.maxRows; i++) {
+    final row = SheetRow(foodLogSheet.row(i), headers);
+    final name = _getFoodItemName(row);
+    if (!seenItems.add(name)) {
+      continue;
     }
-    return headersMap;
+    var item = _getFoodLogItem(row);
+    if (item != null) {
+      foodLog.add(item);
+    }
   }
 
-  FoodLogItem? _getFoodLogItem(SheetRow row) {
-    final name = row.getString(FoodHeader.foodName);
-    //TODO: log skipped row
-    if (name.isEmpty) return null;
-    final foodItem = FoodItem(
-      name: name,
-      servingSize: row.getString(FoodHeader.servingSize),
-      servingQuantity: row.getString(FoodHeader.servingQty),
-      servingWeight: row.getString(FoodHeader.servingWeight),
-      calories: row.getDouble(FoodHeader.calories),
-      nutrition: FoodItemNutrition(
-        fat: row.getDouble(FoodHeader.fat),
-        carbohydrate: row.getDouble(FoodHeader.carbs),
-        protein: row.getDouble(FoodHeader.protein),
-        saturatedFat: row.getDouble(FoodHeader.saturatedFat),
-        sodium: row.getDouble(FoodHeader.sodium),
-        fiber: row.getDouble(FoodHeader.fiber),
-        sugar: row.getDouble(FoodHeader.sugars),
-        iron: row.getDouble(FoodHeader.iron),
-        calcium: row.getDouble(FoodHeader.calcium),
-        potassium: row.getDouble(FoodHeader.potassium),
-      ),
-    );
-
-    final dateStr = row.getString(FoodHeader.date);
-    final timeStr = row.getString(FoodHeader.time);
-    final date = _dateFormat.tryParse("$dateStr $timeStr") ?? DateTime.now();
-
-    return FoodLogItem(date: date, foodItem: foodItem);
-  }
+  return foodLog;
 }
+
+/// Parses the first row of the excel sheet and maps
+/// header names to their column index.
+Map<String, int> _parseHeaders(List<Data?> headers) {
+  final headersMap = <String, int>{};
+  for (var i = 0; i < headers.length; i++) {
+    final header = headers[i];
+    if (header != null && header.value != null) {
+      final name = header.value!.toString();
+      if (name.isNotEmpty) {
+        headersMap[name] = i;
+      }
+    }
+  }
+  return headersMap;
+}
+
+String _getFoodItemName(SheetRow row) {
+  return row.getString(FoodHeader.foodName);
+}
+
+FoodLogItem? _getFoodLogItem(SheetRow row) {
+  final name = row.getString(FoodHeader.foodName);
+  //TODO: log skipped row
+  if (name.isEmpty) return null;
+  final foodItem = FoodItem(
+    name: name,
+    servingSize: row.getString(FoodHeader.servingSize),
+    servingQuantity: row.getString(FoodHeader.servingQty),
+    servingWeight: row.getString(FoodHeader.servingWeight),
+    calories: row.getDouble(FoodHeader.calories),
+    nutrition: FoodItemNutrition(
+      fat: row.getDouble(FoodHeader.fat),
+      carbohydrate: row.getDouble(FoodHeader.carbs),
+      protein: row.getDouble(FoodHeader.protein),
+      saturatedFat: row.getDouble(FoodHeader.saturatedFat),
+      sodium: row.getDouble(FoodHeader.sodium),
+      fiber: row.getDouble(FoodHeader.fiber),
+      sugar: row.getDouble(FoodHeader.sugars),
+      iron: row.getDouble(FoodHeader.iron),
+      calcium: row.getDouble(FoodHeader.calcium),
+      potassium: row.getDouble(FoodHeader.potassium),
+    ),
+  );
+
+  final dateStr = row.getString(FoodHeader.date);
+  final timeStr = row.getString(FoodHeader.time);
+  final date = _dateFormat.tryParse("$dateStr $timeStr") ?? DateTime.now();
+
+  return FoodLogItem(date: date, foodItem: foodItem);
+}
+// }
 
 class SheetRow {
   final List<Data?> _cells;

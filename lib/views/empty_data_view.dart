@@ -1,7 +1,11 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 class EmptyDataView extends StatelessWidget {
-  const EmptyDataView({super.key});
+  final void Function(File? file) onFileSelected;
+  const EmptyDataView({required this.onFileSelected, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -23,11 +27,27 @@ class EmptyDataView extends StatelessWidget {
             children: [
               Text("Drop your Macrofactor exports here"),
               Text("OR"),
-              ElevatedButton(onPressed: () {}, child: Text("Select File")),
+              ElevatedButton(
+                onPressed: openFileSelector,
+                child: Text("Select File"),
+              ),
             ],
           ),
         ),
       ],
     );
+  }
+
+  void openFileSelector() async {
+    FilePickerResult? result = await FilePicker.pickFiles(
+      allowMultiple: false,
+      type: FileType.custom,
+      allowedExtensions: ["xlsx"],
+    );
+
+    if (result != null && result.files.isNotEmpty) {
+      final file = File(result.files.first.path!);
+      onFileSelected(file);
+    }
   }
 }

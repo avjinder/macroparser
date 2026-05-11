@@ -51,7 +51,8 @@ FoodLog generateFoodLog(int count) {
 
 extension ListRandomExtension<T> on List<T> {
   T random() {
-    if (isEmpty) throw StateError('Cannot get a random element from an empty list');
+    if (isEmpty)
+      throw StateError('Cannot get a random element from an empty list');
     final index = _random.nextInt(length);
     return this[index];
   }

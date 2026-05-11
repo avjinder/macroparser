@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:macroparser/model/food_item.dart';
+import 'package:macroparser/utility/food_item_generator.dart';
 
 class FoodItemWidget extends StatelessWidget {
   final FoodItem foodItem;
@@ -10,15 +11,18 @@ class FoodItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.blue,
+      clipBehavior: Clip.antiAlias,
+      color: Colors.grey.shade800,
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(foodItem.name, style: Theme.of(context).textTheme.titleMedium),
-          ],
+        padding: const EdgeInsets.all(8.0),
+        child: Center(
+          child: Text(
+            foodItem.name,
+            style: Theme.of(context).textTheme.titleMedium,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
         ),
       ),
     );
@@ -27,24 +31,6 @@ class FoodItemWidget extends StatelessWidget {
 
 @Preview(name: "FoodItem")
 Widget foodItemPreview() {
-  final foodItem = FoodItem(
-    name: "Queben 1% Milk",
-    servingSize: "1 cup",
-    servingQuantity: "100ml",
-    servingWeight: "100ml",
-    calories: 80.0,
-    nutrition: FoodItemNutrition(
-      fat: 10,
-      carbohydrate: 20,
-      protein: 10,
-      saturatedFat: 10,
-      sodium: 20,
-      fiber: 10,
-      sugar: 10,
-      iron: 10,
-      calcium: 10,
-      potassium: 10,
-    ),
-  );
-  return FoodItemWidget(foodItem);
+  final foodItem = generateFoodItem();
+  return SizedBox(height: 100, width: 120, child: FoodItemWidget(foodItem));
 }

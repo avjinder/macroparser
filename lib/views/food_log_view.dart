@@ -13,19 +13,48 @@ class FoodLogView extends StatefulWidget {
 }
 
 class _FoodLogViewState extends State<FoodLogView> {
+  String _searchQuery = '';
+
   @override
   Widget build(BuildContext context) {
-    // var info = widget.foodLog.toString();
-    return GridView.builder(
-      itemCount: widget.foodLog.foodLogItems.length,
-      padding: EdgeInsets.all(16),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-      ),
-      itemBuilder: (context, index) {
-        final item = widget.foodLog.foodLogItems[index];
-        return FoodItemWidget(item.foodItem);
-      },
+    final filteredItems = widget.foodLog.foodLogItems.where((item) {
+      final name = item.foodItem.name.toLowerCase();
+      final query = _searchQuery.toLowerCase();
+      return name.contains(query);
+    }).toList();
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 64, vertical: 24.0),
+          child: SearchBar(
+            hintText: 'Search foods...',
+            leading: const Icon(Icons.search),
+            onChanged: (value) {
+              setState(() {
+                _searchQuery = value;
+              });
+            },
+          ),
+        ),
+        Expanded(
+          child: GridView.builder(
+            padding: EdgeInsets.all(64),
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 200,
+              mainAxisSpacing: 20,
+              crossAxisSpacing: 40,
+            ),
+            // itemCount: widget.foodLog.foodLogItems.length,
+            itemCount: filteredItems.length,
+            itemBuilder: (context, index) {
+              // final item = widget.foodLog.foodLogItems[index];
+              final item = filteredItems[index];
+              return FoodItemWidget(item.foodItem);
+            },
+          ),
+        ),
+      ],
     );
   }
 }
